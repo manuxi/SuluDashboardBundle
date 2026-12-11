@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Documentation
+
+- Widgets: the prefix `sulu_` is a convention, not checked; defaults of the tag attributes `column` (`main`) and `priority` (0).
+- Tabs: title and view type must not be empty, violations stop with a `LogicException`.
+- `composer.json`: support links.
+
 ## 1.6.4 - 2026-11-21
 
 ### Fixed

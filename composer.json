@@ -11,6 +11,10 @@
     ],
     "homepage": "https://github.com/manuxi/SuluDashboardBundle",
     "license": "MIT",
+    "support": {
+        "issues": "https://github.com/manuxi/SuluDashboardBundle/issues",
+        "source": "https://github.com/manuxi/SuluDashboardBundle"
+    },
     "authors": [
         {
             "name": "Manuxi"
