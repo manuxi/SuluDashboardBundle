@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.5 - 2026-12-16
+
+### Fixed
+
+- `sulu:dashboard:system-check` no longer fails when PHP prints a warning at start-up on STDOUT (for example "PHP Warning: Version warning: Imagick was compiled against ImageMagick version ... in Unknown on line 0" on some shared hosts). The JSON of Composer behind it was not read, so the command said "The security check could not run: composer audit failed" and "Updates: could not be checked" although Composer had answered. A `composer.phar` is now started with `php -d display_startup_errors=0 -d display_errors=stderr` (`ComposerCommand::PHP_OPTIONS`), and `ComposerAuditRunner` and `ComposerOutdatedRunner` read the output with the new `ComposerJson::decode()`: if the output is no JSON as a whole, it is read again from the first line that starts with `{`. This works for every way of starting Composer, also for a start script set as `composer_binary`; such a script can pass the two `-d` options to PHP itself. See [docs/system.en.md](docs/system.en.md).
+
 ## 1.6.4 - 2026-11-21
 
 ### Fixed

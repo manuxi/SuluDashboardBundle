@@ -53,8 +53,8 @@ final class ComposerAuditRunner implements AuditRunnerInterface
         }
 
         // exit code 1 means "vulnerabilities found" and still comes with the JSON
-        $data = json_decode($process->getOutput(), true);
-        if (!\is_array($data)) {
+        $data = ComposerJson::decode($process->getOutput());
+        if (null === $data) {
             $error = $process->getErrorOutput();
             $detail = ComposerFailure::reason('' !== trim($error) ? $error : $process->getOutput(), $this->projectDir)
                 ?? 'exit code ' . $process->getExitCode();
