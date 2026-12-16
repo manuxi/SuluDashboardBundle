@@ -71,8 +71,8 @@ final class ComposerOutdatedRunner implements UpdateRunnerInterface, ReportsFail
             return null;
         }
 
-        $data = json_decode($process->getOutput(), true);
-        if (!\is_array($data) || !\is_array($data['locked'] ?? null)) {
+        $data = ComposerJson::decode($process->getOutput());
+        if (null === $data || !\is_array($data['locked'] ?? null)) {
             $error = $process->getErrorOutput();
             $detail = ComposerFailure::reason('' !== trim($error) ? $error : $process->getOutput(), $this->projectDir)
                 ?? 'exit code ' . $process->getExitCode();
