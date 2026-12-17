@@ -27,6 +27,7 @@ Jeder Benutzer kann die Kacheln nach seinem Geschmack anordnen. Im Anpassen-Modu
 - **Kachel-Schnittstelle** - `DashboardWidgetInterface`, Darstellungsarten `number`, `progress`, `list`, `bars`, `chart` (Linien- und Balkendiagramme in SVG) und `custom` (eigene React-Komponente)
 - **Tabs** - Bundles können eine ganze Seite als Tab ergänzen (`DashboardTabProviderInterface`); mit `amoifr/sulu-log-stats-bundle` (`~0.1`) bekommt das Dashboard den Tab „Besucher“ aus Kacheln (Kennzahlen, Diagramme, Top-Listen, Tagestabelle; anordnen, ausblenden, Zeitraum wählen) und eine Kachel. Die Besucherstatistik stammt aus dem Bundle [amoifr/sulu-log-stats-bundle](https://github.com/Amoifr/sulu-log-stats-bundle) von Amoifr. Danke für ein so schlankes und datensparsames Bundle.
 - **Tab „System“** - Nur für Administratoren (eigenes Recht): ein Tab aus Kacheln: der Zustand auf einen Blick (Sicherheitslücken, PHP-Support, Debug-Modus im Livebetrieb, offene Migrationen, fehlgeschlagene Nachrichten, Alter der letzten Prüfung), eine Tabelle der bekannten Sicherheitslücken (`composer audit` per Cronjob, mit Paket, Version, Kennung, Titel als Link, Schweregrad, Datum), Versionen mit neueren Patch-Releases, PHP-Einstellungen und OPcache sowie die Speicherbelegung. Auf der Übersicht steht davon nichts.
+- **Tab „Bundles“** - Nur für Administratoren (dasselbe Recht wie „System“): welche Pakete das Projekt direkt installiert hat und welche eine neuere Version haben. Einfache Updates (grün) und neue Hauptversionen (gelb) getrennt, ein Link auf die Release-Hinweise, Hinweise (Paket aus einem lokalen Ordner oder Entwicklungsversion in `prod`, aufgegebene Pakete), die Vendoren der eigenen Bundles zuerst. Die installierten Pakete werden live gelesen, die neueren Versionen kommen vom nächtlichen `sulu:dashboard:system-check`.
 - **Fehler bleiben in ihrer Kachel** - Jede Kachel lädt ihre Daten einzeln
 
 ## 📋 Voraussetzungen
@@ -132,6 +133,9 @@ sulu_dashboard:
         composer_binary: composer   # Tab „System“: Befehl im PATH oder Pfad zu einer composer.phar
         composer_home: ~            # Tab „System“: Ordner für Home und Cache von Composer (null: nur wo die Umgebung keinen hat)
         max_age: 48                 # Stunden, nach denen die letzte Hintergrundprüfung als zu alt gilt
+    bundles:
+        tab: true                  # Tab „Bundles“ (installierte Pakete, neuere Versionen); false: kein Tab und kein zweiter Composer-Lauf
+        highlight_vendors: []      # Tab „Bundles“: Vendor-Präfixe, die zuerst stehen, z. B. ['acme/']
     disabled_widgets: []   # Schlüssel von Kacheln, die nicht erscheinen, z. B. ['sulu_activities']
 ```
 
@@ -143,6 +147,7 @@ Sulus Suche und das Dashboard wollen beide den Pfad `/`. Der Router des Admins n
 - [Dashboard anpassen](docs/customize.de.md) - Kacheln je Benutzer anordnen, ausblenden und zurücksetzen ([Bildschirmfoto](docs/img/dashboard-customize.de.png))
 - [Tabs](docs/tabs.de.md) - Eine ganze Seite eines Bundles als Tab, Tab „Erweiterungen“ für die Kacheln anderer Bundles, Besucher aus der Log-Statistik
 - [System](docs/system.de.md) - Tab für Administratoren: Sicherheitslücken, Versionen, Debug-Warnung, Speicher, Cronjob
+- [Bundles](docs/bundles.de.md) - Tab für Administratoren: installierte Pakete, neuere Versionen, Hinweise
 - [Eingebaute Kacheln](docs/built-in-widgets.de.md) - Kacheln, Rechte, das Recht für das Dashboard
 
 ## 👩‍🍳 Mitwirken

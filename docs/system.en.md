@@ -108,6 +108,7 @@ Besides the check for patch releases of Sulu and Symfony, the command asks Compo
 
 - **Duration:** about as long as the first run, a few seconds more with many packages. Measured on a development machine with 74 direct packages, each of the two runs took about six seconds. The runs are one after the other; the time limits are 90 seconds for the patch check and 120 seconds for this one. Where the command runs as a URL cron inside the web PHP, the limits of the host for a request apply to both runs together.
 - **Switch it off:** `sulu_dashboard.bundles.tab: false` (see "Configuration") removes the second run, and with it the tab "Bundles".
+- **Shown in:** the tab "Bundles" ([Bundles](bundles.en.md)). The tab compares the result with what is installed now: a package that changed after the run is marked "changed since the check" instead of "update available".
 - **Not part of the run:** which packages are installed, their version and where they come from (Packagist, a Git repository, a folder, a package of the `composer.json`) is read live from `vendor/composer/installed.json` (no shell, no network) and needs no cron job.
 - The patch check for Sulu and Symfony stays as it is; both runs use the same Composer, the same home folder and the same token (section below).
 

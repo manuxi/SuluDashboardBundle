@@ -85,7 +85,7 @@ Opening `/` redirects to "Overview". The search of Sulu stays on `/search`. Exis
 
 ## Built-in: Extensions (tiles of other bundles)
 
-Tiles that other bundles or the project bring (ratings, glossary, DeepL quota, events ...) are not on the overview but in the tab **Extensions**. It is a tab of tiles (group `extensions`, own arrangement under `sulu_dashboard.layout.extensions`, "Customize" mode), has the language select (the tiles use the language) and no period. **No extensions, no tab:** it appears only if the user may see at least one such tile. It stands after "Overview" and before "Visitors" and "System".
+Tiles that other bundles or the project bring (ratings, glossary, DeepL quota, events ...) are not on the overview but in the tab **Extensions**. It is a tab of tiles (group `extensions`, own arrangement under `sulu_dashboard.layout.extensions`, "Customize" mode), has the language select (the tiles use the language) and no period. **No extensions, no tab:** it appears only if the user may see at least one such tile. It stands after "Overview" and before "Visitors" and "System". (Not to be confused with the tab "Bundles" below, which lists the packages of the project.)
 
 ![The tab Extensions (the admin interface is shown in German)](img/dashboard-extensions.de.png)
 
@@ -103,6 +103,10 @@ sulu_dashboard:
 ```
 
 Saved arrangements of the overview need no care: keys that no longer occur there are ignored, and the tiles appear in the new tab by the usual rules.
+
+## Built-in: Bundles (packages and their versions)
+
+The tab **Bundles** lists the Composer packages the project installs directly and those that have a newer version (simple updates and new major versions apart, a link to the release notes, notices such as a package from a local folder in production). It is a tab of tiles (group `bundles`, own arrangement under `sulu_dashboard.layout.bundles`, "Customize" mode), has neither period nor language select and stands after "System", with the same permission (`sulu.settings.dashboard_system`). It is not the tab "Extensions": that one shows tiles of other bundles, this one shows the packages themselves. `sulu_dashboard.bundles.tab: false` removes it. Details: [Bundles](bundles.en.md).
 
 ## Built-in: visitors from the log statistics
 

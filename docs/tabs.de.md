@@ -85,7 +85,7 @@ Wer `/` öffnet, landet auf „Übersicht“. Sulus Suche bleibt auf `/search`. 
 
 ## Eingebaut: Erweiterungen (Kacheln anderer Bundles)
 
-Kacheln, die andere Bundles oder das Projekt mitbringen (Bewertungen, Glossar, DeepL-Kontingent, Veranstaltungen ...), stehen nicht auf der Übersicht, sondern im Tab **Erweiterungen**. Er ist ein Tab aus Kacheln (Gruppe `extensions`, eigene Anordnung unter `sulu_dashboard.layout.extensions`, Modus „Anpassen“), hat die Sprachauswahl (die Kacheln nutzen die Sprache) und keinen Zeitraum. **Keine Erweiterungen, kein Tab:** Er erscheint nur, wenn der Benutzer mindestens eine solche Kachel sehen darf. Er steht hinter „Übersicht“ und vor „Besucher“ und „System“.
+Kacheln, die andere Bundles oder das Projekt mitbringen (Bewertungen, Glossar, DeepL-Kontingent, Veranstaltungen ...), stehen nicht auf der Übersicht, sondern im Tab **Erweiterungen**. Er ist ein Tab aus Kacheln (Gruppe `extensions`, eigene Anordnung unter `sulu_dashboard.layout.extensions`, Modus „Anpassen“), hat die Sprachauswahl (die Kacheln nutzen die Sprache) und keinen Zeitraum. **Keine Erweiterungen, kein Tab:** Er erscheint nur, wenn der Benutzer mindestens eine solche Kachel sehen darf. Er steht hinter „Übersicht“ und vor „Besucher“ und „System“. (Nicht zu verwechseln mit dem Tab „Bundles“ unten, der die Pakete des Projekts listet.)
 
 ![Der Tab Erweiterungen](img/dashboard-extensions.de.png)
 
@@ -103,6 +103,10 @@ sulu_dashboard:
 ```
 
 Gespeicherte Anordnungen der Übersicht brauchen keine Pflege: Schlüssel, die dort nicht mehr vorkommen, werden ignoriert, die Kacheln erscheinen im neuen Tab nach den üblichen Regeln.
+
+## Eingebaut: Bundles (Pakete und ihre Versionen)
+
+Der Tab **Bundles** listet die Composer-Pakete, die das Projekt direkt installiert hat, und die mit neuerer Version (einfache Updates und neue Hauptversionen getrennt, ein Link auf die Release-Hinweise, Hinweise wie ein Paket aus einem lokalen Ordner in `prod`). Er ist ein Tab aus Kacheln (Gruppe `bundles`, eigene Anordnung unter `sulu_dashboard.layout.bundles`, Modus „Anpassen“), hat weder Zeitraum noch Sprachauswahl und steht hinter „System“, mit demselben Recht (`sulu.settings.dashboard_system`). Er ist nicht der Tab „Erweiterungen“: Der zeigt Kacheln anderer Bundles, dieser die Pakete selbst. `sulu_dashboard.bundles.tab: false` nimmt ihn weg. Einzelheiten: [Bundles](bundles.de.md).
 
 ## Eingebaut: Besucher aus der Log-Statistik
 
