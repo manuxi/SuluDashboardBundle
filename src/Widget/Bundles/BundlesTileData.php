@@ -186,6 +186,79 @@ final class BundlesTileData
     }
 
     /**
+     * The rows this tab adds to the tile "Condition" of the tab "System" (the same data as the tiles of this tab, so both say
+     * the same): "Bundle updates" (green: all up to date, yellow: the number and how many of them need no change of the
+     * composer.json, yellow: the check could not run) and, only if there is one, a red row for packages from a folder of the
+     * disk or in a development version on a server in production. Without a result of the check there is no row of updates
+     * (the tile "Condition" already says that nothing was checked).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function statusRows(): array
+    {
+        $rows = [];
+
+        $updates = $this->updatesStatusRow();
+        if (null !== $updates) {
+            $rows[] = $updates;
+        }
+
+        $problems = $this->problems();
+        if ([] !== $problems) {
+            $rows[] = $this->row(SystemTileData::SEVERITY_ERROR, 'sulu_dashboard.bundles_status_problem', $this->count(\count($problems)), $this->namesText('sulu_dashboard.bundles_status_problem_hint', $problems));
+        }
+
+        return $rows;
+    }
+
+    /**
+     * The names of the packages from a folder of the disk or in a development version, on a server in production only.
+     *
+     * @return list<string>
+     */
+    public function problems(): array
+    {
+        $names = [];
+        foreach ($this->installed->all() as $package) {
+            if ($this->isProblem($package)) {
+                $names[] = $package['name'];
+            }
+        }
+        sort($names);
+
+        return $names;
+    }
+
+    /**
+     * @return array<string, mixed>|null null: nothing to say yet (the check never ran or is older than the tab)
+     */
+    private function updatesStatusRow(): ?array
+    {
+        $title = 'sulu_dashboard.bundles_status_updates';
+        $updates = $this->updates();
+
+        if ('unavailable' === $updates['state']) {
+            return $this->row(SystemTileData::SEVERITY_WARNING, $title, 'sulu_dashboard.system_updates_unchecked', $updates['reason'] ?? ['text' => (string) $updates['detail']]);
+        }
+
+        if ('ok' === $updates['state']) {
+            return $this->row(SystemTileData::SEVERITY_OK, $title, 'sulu_dashboard.bundles_status_updates_none');
+        }
+
+        if ('updates' !== $updates['state']) {
+            return null;
+        }
+
+        $counts = $updates['counts'];
+        if (0 === $counts['total']) {
+            // only packages that changed after the check: no update is known, but the result is out of date
+            return $this->row(SystemTileData::SEVERITY_WARNING, $title, 'sulu_dashboard.bundles_changed', ['key' => 'sulu_dashboard.bundles_status_updates_changed_hint', 'parameters' => ['command' => SystemTileData::COMMAND]]);
+        }
+
+        return $this->row(SystemTileData::SEVERITY_WARNING, $title, ['key' => 'sulu_dashboard.bundles_status_updates_count', 'parameters' => ['count' => $counts['total']]], ['key' => 'sulu_dashboard.bundles_status_updates_hint', 'parameters' => ['safe' => $counts['safe']]]);
+    }
+
+    /**
      * The newer versions of the result, matched against what is installed now. A package that is no longer a direct package
      * is left out (the result is older than a change of the composer.json). Without a readable list of the installed
      * packages nothing can be matched, so the result is taken as it is.

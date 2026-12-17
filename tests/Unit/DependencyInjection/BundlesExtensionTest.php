@@ -13,6 +13,7 @@ use Manuxi\SuluDashboardBundle\System\SystemChecker;
 use Manuxi\SuluDashboardBundle\Widget\Bundles\BundlesTabProvider;
 use Manuxi\SuluDashboardBundle\Widget\Bundles\BundlesTileData;
 use Manuxi\SuluDashboardBundle\Widget\Bundles\BundlesTileWidget;
+use Manuxi\SuluDashboardBundle\Widget\System\SystemTileData;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Reference;
@@ -49,6 +50,15 @@ class BundlesExtensionTest extends TestCase
         $this->assertNull($container->getDefinition(SystemChecker::class)->getArgument(6));
         $this->assertFalse($container->getParameter('sulu_dashboard.bundles.tab'));
         $this->assertSame(['acme/'], $container->getParameter('sulu_dashboard.bundles.highlight_vendors'));
+    }
+
+    public function testTheTileConditionGetsTheRowsOfTheTabOnlyWhileTheTabIsOn(): void
+    {
+        $with = $this->load([])->getDefinition(SystemTileData::class)->getArgument(11);
+        $this->assertInstanceOf(Reference::class, $with);
+        $this->assertSame(BundlesTileData::class, (string) $with);
+
+        $this->assertNull($this->load([['bundles' => ['tab' => false]]])->getDefinition(SystemTileData::class)->getArgument(11), 'the rows would point to a tab that is not there');
     }
 
     public function testTheRunnerAndTheLiveListAreServices(): void
