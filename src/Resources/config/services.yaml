@@ -210,3 +210,13 @@ services:
     # the tab "System"; its tiles (one service per entry of SystemTileWidget::TILES) are registered by the extension
     Manuxi\SuluDashboardBundle\Widget\System\SystemTabProvider:
         tags: ['sulu_dashboard.tab']
+
+    # "Bundles": the data of the tab (live list of the direct packages, newer versions from the result of the command); the
+    # tab and its tiles (one service per entry of BundlesTileWidget::TILES) are registered by the extension
+    Manuxi\SuluDashboardBundle\Widget\Bundles\BundlesTileData:
+        arguments:
+            - '@Manuxi\SuluDashboardBundle\System\InstalledPackages'
+            - '@Manuxi\SuluDashboardBundle\System\SystemCheckStore'
+            - '%sulu_dashboard.bundles.highlight_vendors%'
+            - '%kernel.environment%'
+            - '%sulu_dashboard.system.max_age%'

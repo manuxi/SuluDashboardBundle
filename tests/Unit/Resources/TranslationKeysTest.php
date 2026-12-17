@@ -6,6 +6,7 @@ namespace Manuxi\SuluDashboardBundle\Tests\Unit\Resources;
 
 use FilesystemIterator;
 use Manuxi\SuluDashboardBundle\Integration\LogStats\LogStatsTileWidget;
+use Manuxi\SuluDashboardBundle\Widget\Bundles\BundlesTileWidget;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -57,7 +58,7 @@ class TranslationKeysTest extends TestCase
 
         $used = [];
         foreach ($files as $file) {
-            if (!\in_array($file->getExtension(), ['php', 'js'], true) || str_contains($file->getPathname(), 'node_modules') || !preg_match('#[\\\\/](js|Builtin|Admin|System)[\\\\/]#', $file->getPathname())) {
+            if (!\in_array($file->getExtension(), ['php', 'js'], true) || str_contains($file->getPathname(), 'node_modules') || !preg_match('#[\\\\/](js|Builtin|Admin|System|Widget[\\\\/]Bundles)[\\\\/]#', $file->getPathname())) {
                 continue;
             }
             preg_match_all('/[\'"](sulu_dashboard\.[a-z_]+)[\'"]/', (string) file_get_contents($file->getPathname()), $matches);
@@ -85,6 +86,12 @@ class TranslationKeysTest extends TestCase
         }
         foreach (['not_found', 'failed', 'timeout', 'network'] as $reason) {
             $this->assertArrayHasKey('sulu_dashboard.system_audit_error_' . $reason, $keys);
+        }
+        foreach (['dist', 'vcs', 'inline', 'path'] as $origin) {
+            $this->assertArrayHasKey('sulu_dashboard.bundles_origin_' . $origin, $keys);
+        }
+        foreach (BundlesTileWidget::TILES as [$title]) {
+            $this->assertArrayHasKey($title, $keys);
         }
         foreach (['pages', 'articles'] as $type) {
             $this->assertArrayHasKey('sulu_dashboard.type_' . $type, $keys);

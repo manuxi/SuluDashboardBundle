@@ -32,7 +32,8 @@ class ContainerTest extends KernelTestCase
 
         $this->assertSame(
             [
-                'sulu_activities', 'sulu_articles', 'sulu_media', 'sulu_open_items', 'sulu_pages', 'sulu_seo', 'sulu_snippets',
+                'sulu_activities', 'sulu_articles', 'sulu_bundles_installed', 'sulu_bundles_notices', 'sulu_bundles_updates',
+                'sulu_media', 'sulu_open_items', 'sulu_pages', 'sulu_seo', 'sulu_snippets',
                 'sulu_system_environment', 'sulu_system_status',
                 'sulu_system_storage', 'sulu_system_versions', 'sulu_system_vulnerabilities',
                 'sulu_translations',
@@ -74,6 +75,26 @@ class ContainerTest extends KernelTestCase
         $this->assertContains('sulu_system_vulnerabilities', $keys);
         $this->assertContains('sulu_system_status', $keys);
         $this->assertNotContains('sulu_system', $keys);
+    }
+
+    /**
+     * The tab "Bundles" with the real services: the live list of the packages of this project, no result of the command yet.
+     */
+    public function testTheTabBundlesIsRegisteredWithItsTilesAndOnlyForTheSystemPermission(): void
+    {
+        /** @var TabRegistry $tabs */
+        $tabs = self::getContainer()->get('sulu_dashboard.tab_registry');
+        $this->assertSame('sulu.settings.dashboard_system', $tabs->all()['bundles']->getSecurityContext());
+
+        /** @var WidgetRegistry $registry */
+        $registry = self::getContainer()->get('sulu_dashboard.widget_registry');
+        $keys = array_map(static fn ($widget): string => $widget->getKey(), $registry->available('bundles'));
+        $this->assertEqualsCanonicalizing(['sulu_bundles_updates', 'sulu_bundles_installed', 'sulu_bundles_notices'], $keys);
+
+        $this->assertSame('never', $registry->all()['sulu_bundles_updates']->getData('en')['state']);
+        $this->assertArrayHasKey('packages', $registry->all()['sulu_bundles_installed']->getData('en'));
+        $notices = $registry->all()['sulu_bundles_notices']->getData('en');
+        $this->assertContains('sulu_dashboard.bundles_check', array_column($notices['rows'], 'title'));
     }
 
     public function testTheTabExtensionsIsRegisteredButHiddenWithoutTilesOfOtherBundles(): void
