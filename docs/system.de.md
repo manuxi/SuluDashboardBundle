@@ -108,6 +108,7 @@ Neben der Prüfung auf Patch-Releases von Sulu und Symfony fragt der Befehl Comp
 
 - **Dauer:** ungefähr so lang wie der erste Lauf, bei vielen Paketen ein paar Sekunden mehr. Auf einem Entwicklungsrechner mit 74 direkten Paketen brauchte jeder der beiden Läufe etwa sechs Sekunden. Die Läufe folgen nacheinander; die Zeitgrenzen sind 90 Sekunden für die Patch-Prüfung und 120 Sekunden für diesen Lauf. Läuft der Befehl als URL-Cron im Web-PHP, gelten die Grenzen des Hosters für einen Aufruf für beide Läufe zusammen.
 - **Abschalten:** `sulu_dashboard.bundles.tab: false` (siehe „Konfiguration“) nimmt den zweiten Lauf weg, und mit ihm den Tab „Bundles“.
+- **Angezeigt im:** Tab „Bundles“ ([Bundles](bundles.de.md)). Der Tab vergleicht das Ergebnis mit dem, was jetzt installiert ist: Ein Paket, das nach dem Lauf geändert wurde, steht als „seit der Prüfung geändert“ da statt als „Update verfügbar“.
 - **Nicht Teil des Laufs:** Welche Pakete installiert sind, in welcher Version und woher sie kommen (Packagist, ein Git-Repository, ein Ordner, ein Paket der `composer.json`), wird live aus `vendor/composer/installed.json` gelesen (keine Shell, kein Netz) und braucht keinen Cron.
 - Die Patch-Prüfung für Sulu und Symfony bleibt, wie sie ist; beide Läufe nutzen dasselbe Composer, dasselbe Home und dasselbe Token (Abschnitt weiter unten).
 

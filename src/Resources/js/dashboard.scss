@@ -549,6 +549,33 @@
     margin: 0 0 5px;
 }
 
+/* the tab "Bundles": the icon in front of the title of a section, the hint below it, a package of a highlighted vendor, and the
+   two versions of an update (the new one green for a simple update, yellow for a new major version) */
+.sectionIcon {
+    margin-right: 8px;
+    font-size: 14px;
+}
+
+.systemSection .meta {
+    margin-bottom: 10px;
+}
+
+.highlighted {
+    font-weight: bold;
+}
+
+.versionArrow {
+    color: $gray;
+}
+
+.versionSafe {
+    color: $mantis;
+}
+
+.versionMajor {
+    color: $gold;
+}
+
 /* the bar of the custom period (tabs of tiles): two date pickers and the buttons in one row, below 520 px under each other */
 .customBar {
     margin-bottom: 20px;

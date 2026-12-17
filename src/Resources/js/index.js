@@ -5,6 +5,8 @@ import Activities from './widgets/Activities';
 import OpenItems from './widgets/OpenItems';
 import Translations from './widgets/Translations';
 import SeoDetails from './widgets/SeoDetails';
+import BundlesInstalled from './widgets/BundlesInstalled';
+import BundlesUpdates from './widgets/BundlesUpdates';
 import SystemFacts from './widgets/SystemFacts';
 import SystemStorage from './widgets/SystemStorage';
 import SystemVulnerabilities from './widgets/SystemVulnerabilities';
@@ -33,5 +35,10 @@ widgetRegistry.add('sulu_system_storage', SystemStorage);
 widgetRegistry.add('sulu_system_status', SystemFacts);
 widgetRegistry.add('sulu_system_versions', SystemFacts);
 widgetRegistry.add('sulu_system_environment', SystemFacts);
+
+// the tiles of the tab "Bundles": the notices are facts like the condition of the tab "System"
+widgetRegistry.add('sulu_bundles_updates', BundlesUpdates);
+widgetRegistry.add('sulu_bundles_installed', BundlesInstalled);
+widgetRegistry.add('sulu_bundles_notices', SystemFacts);
 
 export {widgetRegistry};

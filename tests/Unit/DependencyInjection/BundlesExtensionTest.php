@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace Manuxi\SuluDashboardBundle\Tests\Unit\DependencyInjection;
 
+use Manuxi\SuluDashboardBundle\DependencyInjection\Compiler\DashboardTabPass;
+use Manuxi\SuluDashboardBundle\DependencyInjection\Compiler\DashboardWidgetPass;
 use Manuxi\SuluDashboardBundle\DependencyInjection\SuluDashboardExtension;
 use Manuxi\SuluDashboardBundle\System\ComposerPackagesRunner;
 use Manuxi\SuluDashboardBundle\System\InstalledPackages;
 use Manuxi\SuluDashboardBundle\System\SystemChecker;
+use Manuxi\SuluDashboardBundle\Widget\Bundles\BundlesTabProvider;
+use Manuxi\SuluDashboardBundle\Widget\Bundles\BundlesTileData;
+use Manuxi\SuluDashboardBundle\Widget\Bundles\BundlesTileWidget;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Reference;
@@ -54,5 +59,31 @@ class BundlesExtensionTest extends TestCase
         $this->assertSame('%kernel.project_dir%', $runner->getArgument(0));
         $this->assertNotContains('--patch-only', array_map('strval', $runner->getArguments()));
         $this->assertSame('%kernel.project_dir%', $container->getDefinition(InstalledPackages::class)->getArgument(0));
+    }
+
+    public function testTheTabAndItsTilesAreRegisteredWhileTheTabIsOn(): void
+    {
+        $container = $this->load([]);
+
+        $this->assertTrue($container->hasDefinition(BundlesTabProvider::class));
+        $this->assertSame([DashboardTabPass::TAG => [[]]], $container->getDefinition(BundlesTabProvider::class)->getTags());
+        foreach (array_keys(BundlesTileWidget::TILES) as $name) {
+            $definition = $container->getDefinition(BundlesTileWidget::KEY_PREFIX . $name);
+            $this->assertArrayHasKey(DashboardWidgetPass::TAG, $definition->getTags());
+            $this->assertSame($name, $definition->getArgument(1));
+        }
+        $data = $container->getDefinition(BundlesTileData::class);
+        $this->assertSame('%sulu_dashboard.bundles.highlight_vendors%', $data->getArgument(2), 'the option reaches the tiles');
+        $this->assertSame('%kernel.environment%', $data->getArgument(3));
+    }
+
+    public function testWithoutTheTabThereAreNeitherTabNorTiles(): void
+    {
+        $container = $this->load([['bundles' => ['tab' => false]]]);
+
+        $this->assertFalse($container->hasDefinition(BundlesTabProvider::class));
+        foreach (array_keys(BundlesTileWidget::TILES) as $name) {
+            $this->assertFalse($container->hasDefinition(BundlesTileWidget::KEY_PREFIX . $name), $name);
+        }
     }
 }

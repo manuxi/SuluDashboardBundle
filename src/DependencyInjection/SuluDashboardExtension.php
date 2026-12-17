@@ -12,6 +12,9 @@ use Manuxi\SuluDashboardBundle\Integration\LogStats\LogStatsTileWidget;
 use Manuxi\SuluDashboardBundle\Integration\LogStats\VisitorsWidget;
 use Manuxi\SuluDashboardBundle\System\SystemChecker;
 use Manuxi\SuluDashboardBundle\Tab\DashboardTabProviderInterface;
+use Manuxi\SuluDashboardBundle\Widget\Bundles\BundlesTabProvider;
+use Manuxi\SuluDashboardBundle\Widget\Bundles\BundlesTileData;
+use Manuxi\SuluDashboardBundle\Widget\Bundles\BundlesTileWidget;
 use Manuxi\SuluDashboardBundle\Widget\DashboardWidgetInterface;
 use Manuxi\SuluDashboardBundle\Widget\Extensions\ExtensionsTabProvider;
 use Manuxi\SuluDashboardBundle\Widget\System\SystemTileData;
@@ -65,6 +68,21 @@ class SuluDashboardExtension extends Extension
                 ->setArguments([new Reference(SystemTileData::class), $name])
                 ->setPublic(false)
                 ->addTag(DashboardWidgetPass::TAG);
+        }
+
+        // the tab "Bundles": one tile service per entry; without the option no tab, no tiles and no second Composer run
+        if ($config['bundles']['tab']) {
+            $container->register(BundlesTabProvider::class, BundlesTabProvider::class)
+                ->setArguments([true])
+                ->setPublic(false)
+                ->addTag(DashboardTabPass::TAG);
+
+            foreach (array_keys(BundlesTileWidget::TILES) as $name) {
+                $container->register(BundlesTileWidget::KEY_PREFIX . $name, BundlesTileWidget::class)
+                    ->setArguments([new Reference(BundlesTileData::class), $name])
+                    ->setPublic(false)
+                    ->addTag(DashboardWidgetPass::TAG);
+            }
         }
 
         // the tab "Extensions" (tiles of other bundles); without it they stay on the overview
