@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.0 - 2026-12-17
+
+### Added
+
+- Extension point for the tile "Open drafts": other bundles can add their kinds of content (events, reviews, ...) with a service that implements the new `OpenItemsProviderInterface` (resource key, title, icon, edit view, security context, `getOpenItems()`). It is found by autoconfiguration (tag `sulu_dashboard.open_items_provider`). The entries appear in the table, the kind of content gets an entry in the type filter, and the pen button opens the edit view of the bundle. The tile checks the view permission of the provider, gives every provider its own limit of 50 entries, logs and skips a failing provider and rejects reserved or duplicate keys. Without providers nothing changes. The component `OpenItems` also treats a saved filter for a kind of content that is gone as "all types". See [docs/widgets.en.md](docs/widgets.en.md).
+
 ## 1.7.0 - 2026-12-17
 
 ### Added

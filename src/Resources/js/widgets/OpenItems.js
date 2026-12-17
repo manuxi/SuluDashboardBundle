@@ -16,7 +16,8 @@ const VISIBLE_ROWS = 10;
 const SETTING_KEY = 'sulu_dashboard.open_items';
 const DEFAULT_SETTINGS = {type: 'all', onlyMine: false, sortColumn: 'changed', sortOrder: 'desc'};
 
-// same icons as Sulu's navigation, so the type is recognised at a glance
+// same icons as Sulu's navigation, so the type is recognised at a glance; other kinds of content (events, ...) bring
+// their icon, their name and their edit view with them (data.types, see OpenItemsProviderInterface)
 const TYPE_ICONS = {pages: 'su-webspace', articles: 'su-newspaper'};
 
 // view name and attributes of the edit form; articles have one edit view per article type group
@@ -24,6 +25,8 @@ const EDIT_VIEWS = {
     pages: (item, locale) => ['sulu_page.page_edit_form', {id: item.id, webspace: item.webspace, locale}],
     articles: (item, locale) => ['sulu_article.article.edit_tabs_' + (item.group || 'default'), {id: item.id, locale}],
 };
+
+const extraTypes = (data) => data.types || [];
 
 const rowId = (item) => item.resourceKey + ':' + item.id;
 
@@ -35,9 +38,18 @@ export default class OpenItems extends React.Component {
     @observable settings = {...DEFAULT_SETTINGS, ...(userStore.getPersistentSetting(SETTING_KEY) || {})};
     @observable expanded = false;
 
+    // a saved filter for a kind of content that is gone (bundle removed, permission lost) counts as "all"
+    @computed get type() {
+        const {type} = this.settings;
+        const known = ['all', 'pages', 'articles', ...extraTypes(this.props.data).map((extra) => extra.resourceKey)];
+
+        return known.includes(type) ? type : 'all';
+    }
+
     @computed get filteredItems() {
         const {items} = this.props.data;
-        const {type, onlyMine, sortColumn, sortOrder} = this.settings;
+        const {onlyMine, sortColumn, sortOrder} = this.settings;
+        const {type} = this;
         const userId = userStore.user ? userStore.user.id : null;
 
         const filtered = items
@@ -59,9 +71,20 @@ export default class OpenItems extends React.Component {
     // page or article
     typeLabel(item) {
         const userLocale = userStore.user ? userStore.user.locale : null;
+        const extra = extraTypes(this.props.data).find((type) => type.resourceKey === item.resourceKey);
+
+        if (extra) {
+            return item.typeTitle || translate(extra.title);
+        }
 
         return templateTitle((this.props.options || {}).templateTitles, item.resourceKey, item.template, userLocale)
             || translate('sulu_dashboard.type_' + item.resourceKey);
+    }
+
+    typeIcon(item) {
+        const extra = extraTypes(this.props.data).find((type) => type.resourceKey === item.resourceKey);
+
+        return extra ? extra.icon : TYPE_ICONS[item.resourceKey];
     }
 
     @action changeSettings(changes) {
@@ -83,6 +106,14 @@ export default class OpenItems extends React.Component {
     handleEdit = (id) => {
         const {locale, router} = this.props;
         const item = this.props.data.items.find((openItem) => rowId(openItem) === id);
+        const extra = item && extraTypes(this.props.data).find((type) => type.resourceKey === item.resourceKey);
+
+        if (extra) {
+            router.navigate(extra.view, {...(item.editAttributes || {}), id: item.id, locale});
+
+            return;
+        }
+
         const view = item && EDIT_VIEWS[item.resourceKey];
 
         if (view) {
@@ -111,10 +142,15 @@ export default class OpenItems extends React.Component {
 
                 <div className={styles.filters}>
                     <div className={styles.typeFilter}>
-                        <SingleSelect onChange={this.handleTypeChange} value={this.settings.type}>
+                        <SingleSelect onChange={this.handleTypeChange} value={this.type}>
                             <SingleSelect.Option value="all">{translate('sulu_dashboard.filter_all')}</SingleSelect.Option>
                             <SingleSelect.Option value="pages">{translate('sulu_dashboard.pages')}</SingleSelect.Option>
                             <SingleSelect.Option value="articles">{translate('sulu_dashboard.articles')}</SingleSelect.Option>
+                            {extraTypes(this.props.data).map((type) => (
+                                <SingleSelect.Option key={type.resourceKey} value={type.resourceKey}>
+                                    {translate(type.title)}
+                                </SingleSelect.Option>
+                            ))}
                         </SingleSelect>
                     </div>
                     <Checkbox checked={this.settings.onlyMine} onChange={this.handleOnlyMineChange}>
@@ -148,7 +184,7 @@ export default class OpenItems extends React.Component {
                                         </Ellipsis>
                                     </Table.Cell>
                                     <Table.Cell>
-                                        <Icon className={styles.typeIcon} name={TYPE_ICONS[item.resourceKey]} />
+                                        <Icon className={styles.typeIcon} name={this.typeIcon(item)} />
                                         <Ellipsis>{this.typeLabel(item)}</Ellipsis>
                                     </Table.Cell>
                                     <Table.Cell>

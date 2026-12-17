@@ -237,6 +237,36 @@ services:
 
 Der Compiler-Pass prüft das Tag beim Kompilieren des Containers (Schlüssel, Art, Spalte, Doppelte) und nennt in der Fehlermeldung den Service. Kacheln mit Interface werden bei der ersten Benutzung des Dashboards geprüft (und von `sulu:dashboard:dump`).
 
+## Einträge für „Offene Entwürfe“ liefern
+
+Die Kachel „Offene Entwürfe“ listet Seiten und Artikel selbst. Andere Inhaltsarten (Events, Bewertungen, ...) kann ein Bundle mit einem Provider ergänzen: Die Einträge erscheinen in der Tabelle, die Inhaltsart bekommt einen Eintrag im Typ-Filter, und der Stift-Button öffnet das Bearbeiten-Formular des Bundles.
+
+```php
+use Manuxi\SuluDashboardBundle\Widget\OpenItemsProviderInterface;
+
+final class OpenEventsProvider implements OpenItemsProviderInterface
+{
+    public function getResourceKey(): string { return 'events'; }            // eindeutig; "pages" und "articles" sind vergeben
+    public function getTitle(): string { return 'sulu_event.events'; }       // Name im Plural für den Filter
+    public function getIcon(): string { return 'su-calendar'; }              // Icon der Sulu-Icon-Schrift
+    public function getEditView(): string { return 'sulu_event.event.edit_tabs'; }
+    public function getSecurityContext(): ?string { return 'sulu.events.events'; }
+
+    public function getOpenItems(string $locale, int $limit): array
+    {
+        return [
+            ['id' => '7', 'title' => 'Sommerfest', 'workflowPlace' => 'draft', 'changed' => '2026-12-01 10:30:00'],
+        ];
+    }
+}
+```
+
+- `getOpenItems()` liefert höchstens `$limit` Einträge, die nicht live sind (`unpublished`, `draft`, `review` oder `review_draft`, wie in Sulus Workflow). Pflicht je Eintrag sind `id`, `title`, `workflowPlace` und `changed` (`2026-12-01 10:30:00` oder ISO 8601). Optional: `changerId` und `changer` (für „Nur meine“ und den Tooltip), `typeTitle` (Text der Spalte „Typ“, zum Beispiel der Titel des Templates; ohne ihn steht der Name der Inhaltsart da) und `editAttributes` (weitere Attribute der Bearbeiten-Ansicht).
+- Die Kachel öffnet die Ansicht aus `getEditView()` mit den Attributen `id` und `locale` sowie den `editAttributes` des Eintrags.
+- Das Recht aus `getSecurityContext()` (Ansehen) prüft die Kachel selbst: Ohne das Recht wird der Provider nicht gefragt und die Inhaltsart nicht angeboten. `null` heißt: jeder, der das Dashboard nutzen darf. Rechte einzelner Einträge (ein Webspace, eine Kategorie) sind Sache des Providers.
+- Jeder Provider hat sein eigenes Limit von 50 Einträgen: Eine Inhaltsart mit wenigen Änderungen geht nicht hinter vielen Seiten unter. Wirft ein Provider eine Ausnahme, wird sie protokolliert und die Inhaltsart ausgelassen; Seiten und Artikel bleiben. Ein vergebener oder doppelter Schlüssel dagegen ist ein Fehler im Bundle und lässt die Kachel mit einer Fehlermeldung ausfallen.
+- Wie bei den Kacheln genügt `autoconfigure: true`; das Tag heißt `sulu_dashboard.open_items_provider`. Anders als bei den Kacheln gibt es keine Variante ohne das Interface. Der Provider gehört deshalb in die bedingt geladene Datei `dashboard.yaml` (siehe oben, `willBeAvailable` mit `OpenItemsProviderInterface::class`), dann bleibt das Dashboard eine optionale Abhängigkeit.
+
 ## Eine Kachel ohne Login prüfen
 
 ```bash

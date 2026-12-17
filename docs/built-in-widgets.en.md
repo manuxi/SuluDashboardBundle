@@ -27,7 +27,7 @@ The colours of the workflow state are the same as in Sulu's lists: green means a
 
 ## Open drafts
 
-Pages and articles that are not live as edited (never published, unpublished changes, in review). The table has the columns title, type (icon plus the title of the template, in the admin language of the user) and changed (the editor in the tooltip). The pen button opens the entry. Filter (type, "Only mine") and sort order are saved per user. Ten rows are shown, "Show all" shows the rest.
+Pages and articles that are not live as edited (never published, unpublished changes, in review). Other bundles (events, reviews, ...) can add their content, see [Your own tile](widgets.en.md#adding-entries-to-open-drafts); it then appears in the table and in the type filter. The table has the columns title, type (icon plus the title of the template, in the admin language of the user) and changed (the editor in the tooltip). The pen button opens the entry. Filter (type, "Only mine") and sort order are saved per user. Ten rows are shown, "Show all" shows the rest.
 
 ## Search engine details
 

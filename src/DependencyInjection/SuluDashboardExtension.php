@@ -17,6 +17,7 @@ use Manuxi\SuluDashboardBundle\Widget\Bundles\BundlesTileData;
 use Manuxi\SuluDashboardBundle\Widget\Bundles\BundlesTileWidget;
 use Manuxi\SuluDashboardBundle\Widget\DashboardWidgetInterface;
 use Manuxi\SuluDashboardBundle\Widget\Extensions\ExtensionsTabProvider;
+use Manuxi\SuluDashboardBundle\Widget\OpenItemsProviderInterface;
 use Manuxi\SuluDashboardBundle\Widget\System\SystemTileData;
 use Manuxi\SuluDashboardBundle\Widget\System\SystemTileWidget;
 use Symfony\Component\Config\FileLocator;
@@ -27,6 +28,8 @@ use Symfony\Component\HttpKernel\DependencyInjection\Extension;
 
 class SuluDashboardExtension extends Extension
 {
+    public const OPEN_ITEMS_PROVIDER_TAG = 'sulu_dashboard.open_items_provider';
+
     private const LOG_STATS_BUNDLE = 'Amoifr\SuluLogStatsBundle\SuluLogStatsBundle';
 
     public function load(array $configs, ContainerBuilder $container): void
@@ -51,6 +54,9 @@ class SuluDashboardExtension extends Extension
 
         // every service that implements the interface becomes a tile, without any further configuration
         $container->registerForAutoconfiguration(DashboardWidgetInterface::class)->addTag(DashboardWidgetPass::TAG);
+
+        // the same for the kinds of content that the tile "Open drafts" lists besides pages and articles
+        $container->registerForAutoconfiguration(OpenItemsProviderInterface::class)->addTag(self::OPEN_ITEMS_PROVIDER_TAG);
 
         $loader = new YamlFileLoader($container, new FileLocator(__DIR__ . '/../Resources/config'));
         $container->registerForAutoconfiguration(DashboardTabProviderInterface::class)->addTag(DashboardTabPass::TAG);
