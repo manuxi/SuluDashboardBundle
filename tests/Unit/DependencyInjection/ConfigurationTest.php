@@ -66,4 +66,31 @@ class ConfigurationTest extends TestCase
 
         $this->process(['layout' => ['balance' => 'sometimes']]);
     }
+
+    public function testTheTabBundlesIsOnAndHighlightsNobodyByDefault(): void
+    {
+        $this->assertSame(['tab' => true, 'highlight_vendors' => []], $this->process([])['bundles']);
+    }
+
+    public function testTheTabBundlesCanBeSwitchedOffAndHighlightsVendors(): void
+    {
+        $bundles = $this->process(['bundles' => ['tab' => false, 'highlight_vendors' => ['acme/', 'example/']]])['bundles'];
+
+        $this->assertFalse($bundles['tab']);
+        $this->assertSame(['acme/', 'example/'], $bundles['highlight_vendors']);
+    }
+
+    public function testTheTabBundlesKnowsNoOptionToFilterTypes(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->process(['bundles' => ['types' => ['symfony-bundle']]]);
+    }
+
+    public function testAnEmptyVendorPrefixIsRefused(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->process(['bundles' => ['highlight_vendors' => ['']]]);
+    }
 }

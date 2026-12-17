@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Manuxi\SuluDashboardBundle\Tests\Unit\DependencyInjection;
+
+use Manuxi\SuluDashboardBundle\DependencyInjection\SuluDashboardExtension;
+use Manuxi\SuluDashboardBundle\System\ComposerPackagesRunner;
+use Manuxi\SuluDashboardBundle\System\InstalledPackages;
+use Manuxi\SuluDashboardBundle\System\SystemChecker;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Reference;
+
+class BundlesExtensionTest extends TestCase
+{
+    /**
+     * @param list<array<string, mixed>> $configs
+     */
+    private function load(array $configs): ContainerBuilder
+    {
+        $container = new ContainerBuilder();
+        $container->setParameter('kernel.bundles', []);
+        (new SuluDashboardExtension())->load($configs, $container);
+
+        return $container;
+    }
+
+    public function testTheCheckAsksForTheNewerVersionsOfThePackagesWhileTheTabIsOn(): void
+    {
+        $container = $this->load([]);
+
+        $argument = $container->getDefinition(SystemChecker::class)->getArgument(6);
+        $this->assertInstanceOf(Reference::class, $argument);
+        $this->assertSame(ComposerPackagesRunner::class, (string) $argument);
+        $this->assertTrue($container->getParameter('sulu_dashboard.bundles.tab'));
+        $this->assertSame([], $container->getParameter('sulu_dashboard.bundles.highlight_vendors'));
+    }
+
+    public function testWithoutTheTabThereIsNoSecondComposerRun(): void
+    {
+        $container = $this->load([['bundles' => ['tab' => false, 'highlight_vendors' => ['acme/']]]]);
+
+        $this->assertNull($container->getDefinition(SystemChecker::class)->getArgument(6));
+        $this->assertFalse($container->getParameter('sulu_dashboard.bundles.tab'));
+        $this->assertSame(['acme/'], $container->getParameter('sulu_dashboard.bundles.highlight_vendors'));
+    }
+
+    public function testTheRunnerAndTheLiveListAreServices(): void
+    {
+        $container = $this->load([]);
+
+        $runner = $container->getDefinition(ComposerPackagesRunner::class);
+        $this->assertSame('%kernel.project_dir%', $runner->getArgument(0));
+        $this->assertNotContains('--patch-only', array_map('strval', $runner->getArguments()));
+        $this->assertSame('%kernel.project_dir%', $container->getDefinition(InstalledPackages::class)->getArgument(0));
+    }
+}

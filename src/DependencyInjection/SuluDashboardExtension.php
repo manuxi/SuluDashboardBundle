@@ -10,6 +10,7 @@ use Manuxi\SuluDashboardBundle\Integration\LogStats\LogStatsTabProvider;
 use Manuxi\SuluDashboardBundle\Integration\LogStats\LogStatsTilesTabProvider;
 use Manuxi\SuluDashboardBundle\Integration\LogStats\LogStatsTileWidget;
 use Manuxi\SuluDashboardBundle\Integration\LogStats\VisitorsWidget;
+use Manuxi\SuluDashboardBundle\System\SystemChecker;
 use Manuxi\SuluDashboardBundle\Tab\DashboardTabProviderInterface;
 use Manuxi\SuluDashboardBundle\Widget\DashboardWidgetInterface;
 use Manuxi\SuluDashboardBundle\Widget\Extensions\ExtensionsTabProvider;
@@ -41,6 +42,8 @@ class SuluDashboardExtension extends Extension
         $container->setParameter('sulu_dashboard.system.max_age', $config['system']['max_age']);
         $container->setParameter('sulu_dashboard.system.cache_limit', $config['system']['cache_limit']);
         $container->setParameter('sulu_dashboard.system.log_limit', $config['system']['log_limit']);
+        $container->setParameter('sulu_dashboard.bundles.tab', $config['bundles']['tab']);
+        $container->setParameter('sulu_dashboard.bundles.highlight_vendors', array_values(array_map('strval', $config['bundles']['highlight_vendors'])));
         $container->setParameter('sulu_dashboard.disabled_widgets', array_values($config['disabled_widgets']));
 
         // every service that implements the interface becomes a tile, without any further configuration
@@ -50,6 +53,11 @@ class SuluDashboardExtension extends Extension
         $container->registerForAutoconfiguration(DashboardTabProviderInterface::class)->addTag(DashboardTabPass::TAG);
 
         $loader->load('services.yaml');
+
+        // without the tab "Bundles" the console command does not ask Composer for the newer versions of the direct packages
+        if (!$config['bundles']['tab']) {
+            $container->getDefinition(SystemChecker::class)->replaceArgument(6, null);
+        }
 
         // the tab "System": one tile service per entry
         foreach (array_keys(SystemTileWidget::TILES) as $name) {
