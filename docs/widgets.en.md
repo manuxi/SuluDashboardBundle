@@ -237,6 +237,36 @@ services:
 
 The compiler pass checks the tag while the container is compiled (key, type, column, duplicates) and names the service in the error message. Tiles that implement the interface are checked when the dashboard is first used (and by `sulu:dashboard:dump`).
 
+## Adding entries to "Open drafts"
+
+The tile "Open drafts" lists pages and articles itself. A bundle can add other kinds of content (events, reviews, ...) with a provider: the entries appear in the table, the kind of content gets an entry in the type filter, and the pen button opens the edit form of the bundle.
+
+```php
+use Manuxi\SuluDashboardBundle\Widget\OpenItemsProviderInterface;
+
+final class OpenEventsProvider implements OpenItemsProviderInterface
+{
+    public function getResourceKey(): string { return 'events'; }            // unique; "pages" and "articles" are taken
+    public function getTitle(): string { return 'sulu_event.events'; }       // plural name for the filter
+    public function getIcon(): string { return 'su-calendar'; }              // icon of Sulu's icon font
+    public function getEditView(): string { return 'sulu_event.event.edit_tabs'; }
+    public function getSecurityContext(): ?string { return 'sulu.events.events'; }
+
+    public function getOpenItems(string $locale, int $limit): array
+    {
+        return [
+            ['id' => '7', 'title' => 'Summer fest', 'workflowPlace' => 'draft', 'changed' => '2026-12-01 10:30:00'],
+        ];
+    }
+}
+```
+
+- `getOpenItems()` returns at most `$limit` entries that are not live (`unpublished`, `draft`, `review` or `review_draft`, as in Sulu's workflow). Required for each entry: `id`, `title`, `workflowPlace` and `changed` (`2026-12-01 10:30:00` or ISO 8601). Optional: `changerId` and `changer` (for "Only mine" and the tooltip), `typeTitle` (text of the column "Type", for example the title of the template; without it the name of the kind of content is shown) and `editAttributes` (further attributes of the edit view).
+- The tile opens the view from `getEditView()` with the attributes `id` and `locale` plus the `editAttributes` of the entry.
+- The tile checks the permission from `getSecurityContext()` (view) itself: without it the provider is not asked and the kind of content is not offered. `null` means everyone who may use the dashboard. Permissions of single entries (a webspace, a category) are up to the provider.
+- Every provider has its own limit of 50 entries, so a kind of content with few changes does not vanish behind many pages. If a provider throws, the exception is logged and the kind of content is left out; pages and articles stay. A taken or duplicate key, however, is an error in the bundle and makes the tile fail with an error message.
+- As with tiles, `autoconfigure: true` is enough; the tag is `sulu_dashboard.open_items_provider`. Unlike tiles there is no variant without the interface. So put the provider in the conditionally loaded `dashboard.yaml` (see above, `willBeAvailable` with `OpenItemsProviderInterface::class`) and the dashboard stays an optional dependency.
+
 ## Checking a tile without a login
 
 ```bash

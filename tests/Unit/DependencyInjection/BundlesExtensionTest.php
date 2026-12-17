@@ -10,11 +10,14 @@ use Manuxi\SuluDashboardBundle\DependencyInjection\SuluDashboardExtension;
 use Manuxi\SuluDashboardBundle\System\ComposerPackagesRunner;
 use Manuxi\SuluDashboardBundle\System\InstalledPackages;
 use Manuxi\SuluDashboardBundle\System\SystemChecker;
+use Manuxi\SuluDashboardBundle\Widget\Builtin\OpenItemsWidget;
 use Manuxi\SuluDashboardBundle\Widget\Bundles\BundlesTabProvider;
 use Manuxi\SuluDashboardBundle\Widget\Bundles\BundlesTileData;
 use Manuxi\SuluDashboardBundle\Widget\Bundles\BundlesTileWidget;
+use Manuxi\SuluDashboardBundle\Widget\OpenItemsProviderInterface;
 use Manuxi\SuluDashboardBundle\Widget\System\SystemTileData;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Reference;
 
@@ -95,5 +98,17 @@ class BundlesExtensionTest extends TestCase
         foreach (array_keys(BundlesTileWidget::TILES) as $name) {
             $this->assertFalse($container->hasDefinition(BundlesTileWidget::KEY_PREFIX . $name), $name);
         }
+    }
+
+    public function testOpenItemsProvidersAreTaggedAutomaticallyAndHandedToTheTile(): void
+    {
+        $container = $this->load([]);
+
+        $tag = SuluDashboardExtension::OPEN_ITEMS_PROVIDER_TAG;
+        $this->assertTrue($container->getAutoconfiguredInstanceof()[OpenItemsProviderInterface::class]->hasTag($tag));
+
+        $iterator = $container->getDefinition(OpenItemsWidget::class)->getArgument(1);
+        $this->assertInstanceOf(TaggedIteratorArgument::class, $iterator);
+        $this->assertSame($tag, $iterator->getTag());
     }
 }

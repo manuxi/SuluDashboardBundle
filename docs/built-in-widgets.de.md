@@ -25,7 +25,7 @@ Die Farben des Workflow-Status sind dieselben wie in Sulus Listen: Grün heißt,
 
 ## Offene Entwürfe
 
-Seiten und Artikel, die nicht so live sind, wie sie bearbeitet wurden (nie veröffentlicht, unveröffentlichte Änderungen, zur Abnahme). Die Tabelle hat die Spalten Titel, Typ (Icon plus Titel des Templates, in der Admin-Sprache des Benutzers) und Geändert (Bearbeiter im Tooltip). Der Stift-Button öffnet den Eintrag. Filter (Typ, „Nur meine“) und Sortierung werden je Benutzer gespeichert. Zehn Zeilen sind sichtbar, „Alle anzeigen“ zeigt den Rest.
+Seiten und Artikel, die nicht so live sind, wie sie bearbeitet wurden (nie veröffentlicht, unveröffentlichte Änderungen, zur Abnahme). Andere Bundles (Events, Bewertungen, ...) können ihre Inhalte ergänzen, siehe [Eigene Kachel](widgets.de.md#einträge-für-offene-entwürfe-liefern); dann erscheinen sie in der Tabelle und im Typ-Filter. Die Tabelle hat die Spalten Titel, Typ (Icon plus Titel des Templates, in der Admin-Sprache des Benutzers) und Geändert (Bearbeiter im Tooltip). Der Stift-Button öffnet den Eintrag. Filter (Typ, „Nur meine“) und Sortierung werden je Benutzer gespeichert. Zehn Zeilen sind sichtbar, „Alle anzeigen“ zeigt den Rest.
 
 ## Suchmaschinen-Angaben
 

@@ -170,8 +170,14 @@ services:
         arguments: ['@Manuxi\SuluDashboardBundle\Content\ContentReader']
         tags: ['sulu_dashboard.widget']
 
+    # the providers of other bundles (kinds of content besides pages and articles) come with the tag
+    # "sulu_dashboard.open_items_provider", set automatically for OpenItemsProviderInterface
     Manuxi\SuluDashboardBundle\Widget\Builtin\OpenItemsWidget:
-        arguments: ['@Manuxi\SuluDashboardBundle\Content\ContentReader']
+        arguments:
+            - '@Manuxi\SuluDashboardBundle\Content\ContentReader'
+            - !tagged_iterator sulu_dashboard.open_items_provider
+            - '@sulu_security.security_checker'
+            - '@?logger'
         tags: ['sulu_dashboard.widget']
 
     Manuxi\SuluDashboardBundle\Widget\Builtin\SeoWidget:
