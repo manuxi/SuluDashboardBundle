@@ -17,6 +17,7 @@ use Manuxi\SuluDashboardBundle\System\RuntimeInfo;
 use Manuxi\SuluDashboardBundle\System\SystemCheck;
 use Manuxi\SuluDashboardBundle\System\SystemCheckStore;
 use Manuxi\SuluDashboardBundle\System\SystemVersions;
+use Manuxi\SuluDashboardBundle\Widget\Bundles\BundlesTileData;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -57,6 +58,7 @@ final class SystemTileData
         private readonly ?Closure $now = null,
         private readonly ?StorageReport $storageReport = null,
         private readonly ?RuntimeInfo $runtime = null,
+        private readonly ?BundlesTileData $bundles = null,
     ) {
     }
 
@@ -94,11 +96,12 @@ final class SystemTileData
 
     /**
      * Tile "Condition": whether anything needs attention (the headline, the worst severity), and below it one row per
-     * check with its result: vulnerabilities, abandoned packages, PHP support, debug mode, open migrations, failed
-     * messages, big cache or logs, and the age of the last background check.
+     * check with its result: vulnerabilities, abandoned packages, bundle updates and packages that do not belong on a
+     * server in production (both from the tab "Bundles"), PHP support, debug mode, open migrations, failed messages, big
+     * cache or logs, and the age of the last background check.
      *
      * status: ok | warning | error. The rows are in the order they are checked; a check that does not apply here (no
-     * migrations bundle, no failure transport) has no row.
+     * migrations bundle, no failure transport, no tab "Bundles") has no row.
      *
      * @return array<string, mixed>
      */
@@ -109,6 +112,11 @@ final class SystemTileData
 
         if (null !== $check && AuditResult::UNAVAILABLE !== $check->audit->status) {
             $rows[] = $this->packagesRow($check);
+        }
+
+        // only while the tab "Bundles" exists (sulu_dashboard.bundles.tab): the rows point to it
+        foreach ($this->bundles?->statusRows() ?? [] as $row) {
+            $rows[] = $row;
         }
 
         $support = PhpSupport::check($this->versions->php, $this->date());

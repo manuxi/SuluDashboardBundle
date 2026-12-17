@@ -26,12 +26,16 @@ Eine Zeile je Prüfung, in dieser Reihenfolge. Jede Zeile hat den grünen Haken,
 |---|---|---|---|
 | Sicherheitslücken | keine bekannt | Prüfung nie gelaufen oder nicht möglich | gefunden (mit Zahl) |
 | Pakete | alle gepflegt | einige werden nicht mehr gepflegt | |
+| Bundle-Updates | alle aktuell | es gibt neuere (mit Zahl und wie viele davon ohne Änderung der `composer.json` gehen), Pakete nach der Prüfung geändert oder die Prüfung war nicht möglich | |
+| Lokale oder Entwicklungs-Pakete | | | nur als Zeile: ein Paket aus einem lokalen Ordner (Path-Repository) oder in einer Entwicklungsversion (`dev-main`) auf einem Server in `prod` |
 | PHP-Support | bis 31.12.2028 | die Sicherheitsunterstützung endet innerhalb eines halben Jahres | sie ist beendet |
 | Debug-Modus | aus (in `dev` auch an) | | an in `prod`: Besucher könnten interne Details sehen (`APP_DEBUG=0`, danach den Cache leeren) |
 | Datenbank-Migrationen | alle ausgeführt | offene (mit Zahl) oder nicht lesbar | |
 | Fehlgeschlagene Nachrichten | keine | welche (mit Zahl) oder nicht zählbar | |
 | Cache, Logs | | nur als Zeile, wenn `var/cache` oder `var/log` über dem Schwellenwert liegt | |
 | Letzte Prüfung | Alter der Hintergrundprüfung | nie oder älter als `max_age`, immer mit dem Befehl als Text | |
+
+Die beiden Zeilen zu den Bundles stammen aus dem Tab „Bundles“ ([Bundles](bundles.de.md)) und sagen dasselbe wie dessen Kacheln „Updates“ und „Hinweise“; ihre Texte verweisen für die Einzelheiten auf diesen Tab. **Es gibt sie nur, solange der Tab existiert:** mit `sulu_dashboard.bundles.tab: false` entfallen sie. „Bundle-Updates“ hat keine Zeile, bis die Prüfung einmal gelaufen ist (die Zeile „Letzte Prüfung“ sagt das schon); die rote Zeile braucht keine Prüfung, sie wird live gelesen und erscheint nur in `prod` (auf einem Entwicklungsrechner ist ein Path-Repository normal).
 
 Migrationen und fehlgeschlagene Nachrichten haben nur dort eine Zeile, wo es etwas zu lesen gibt (`doctrine/doctrine-migrations-bundle`, ein `failure_transport` von Symfony Messenger; nur lesend, nichts wird ausgeführt, wiederholt oder gelöscht). Die Überschrift zählt jede Zeile, die nicht grün ist.
 
@@ -107,7 +111,7 @@ Einmal am Tag ausführen, zum Beispiel mit diesem Cron-Eintrag (Pfad anpassen):
 Neben der Prüfung auf Patch-Releases von Sulu und Symfony fragt der Befehl Composer ein zweites Mal, für den Tab „Bundles“: `composer outdated --locked --direct --format=json`, ohne `--patch-only` und ohne Filter auf Pakete. Aufgelistet wird jedes Paket, das die `composer.json` des Projekts direkt verlangt (alle Typen, kein Filter auf Bundles; was diese Pakete mitbringen, steht nie dabei) und das eine neuere Version hat. Composer unterscheidet zwei Arten von Updates: eines, das innerhalb der Vorgabe der `composer.json` bleibt (`composer update <paket>` genügt), und eines, das eine Änderung der `composer.json` braucht, meist eine neue Hauptversion. Der Befehl gibt eine Zeile aus, zum Beispiel `Bundles: 6 updates (5 within your constraints)`, oder den Grund, wenn der Lauf scheiterte (`Bundles: could not be checked: ...`; ein gescheiterter Lauf lässt den Befehl nicht fehlschlagen, und ein fehlendes GitHub-Token wird wie im Abschnitt weiter unten benannt).
 
 - **Dauer:** ungefähr so lang wie der erste Lauf, bei vielen Paketen ein paar Sekunden mehr. Auf einem Entwicklungsrechner mit 74 direkten Paketen brauchte jeder der beiden Läufe etwa sechs Sekunden. Die Läufe folgen nacheinander; die Zeitgrenzen sind 90 Sekunden für die Patch-Prüfung und 120 Sekunden für diesen Lauf. Läuft der Befehl als URL-Cron im Web-PHP, gelten die Grenzen des Hosters für einen Aufruf für beide Läufe zusammen.
-- **Abschalten:** `sulu_dashboard.bundles.tab: false` (siehe „Konfiguration“) nimmt den zweiten Lauf weg, und mit ihm den Tab „Bundles“.
+- **Abschalten:** `sulu_dashboard.bundles.tab: false` (siehe „Konfiguration“) nimmt den zweiten Lauf weg, und mit ihm den Tab „Bundles“ und die Zeilen zu den Bundles in der Kachel „Zustand“.
 - **Angezeigt im:** Tab „Bundles“ ([Bundles](bundles.de.md)). Der Tab vergleicht das Ergebnis mit dem, was jetzt installiert ist: Ein Paket, das nach dem Lauf geändert wurde, steht als „seit der Prüfung geändert“ da statt als „Update verfügbar“.
 - **Nicht Teil des Laufs:** Welche Pakete installiert sind, in welcher Version und woher sie kommen (Packagist, ein Git-Repository, ein Ordner, ein Paket der `composer.json`), wird live aus `vendor/composer/installed.json` gelesen (keine Shell, kein Netz) und braucht keinen Cron.
 - Die Patch-Prüfung für Sulu und Symfony bleibt, wie sie ist; beide Läufe nutzen dasselbe Composer, dasselbe Home und dasselbe Token (Abschnitt weiter unten).

@@ -52,6 +52,8 @@ A tile of facts like "Condition" of the tab System: a headline ("Everything is i
 - **Versions with an alias:** which development versions count as which release (information).
 - **Last check:** how long ago it ran, yellow when it is older than `sulu_dashboard.system.max_age` hours.
 
+The tile "Condition" of the tab [System](system.en.md) repeats two of these findings so that they are seen without opening this tab: a row **Bundle updates** (the number, and how many of them need no change of the `composer.json`) and, in production only, a red row for packages from a local folder or in a development version. They disappear together with the tab (`sulu_dashboard.bundles.tab: false`).
+
 ## Configuration
 
 ```yaml

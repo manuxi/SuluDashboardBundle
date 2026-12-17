@@ -26,12 +26,16 @@ One row per check, in this order. A row has the green check, the yellow warning 
 |---|---|---|---|
 | Security vulnerabilities | none known | check never ran, or could not run | found (with the number) |
 | Packages | all maintained | some are no longer maintained | |
+| Bundle updates | all up to date | some are newer (with the number and how many of them need no change of the `composer.json`), packages changed after the check, or the check could not run | |
+| Local or development packages | | | only as a row: a package from a local folder (path repository) or in a development version (`dev-main`) on a server in `prod` |
 | PHP support | until 31 Dec 2028 | the security support ends within half a year | it has ended |
 | Debug mode | off (in `dev` also on) | | on in `prod`: visitors could see internal details (`APP_DEBUG=0`, then clear the cache) |
 | Database migrations | all have run | open ones (with the number), or not readable | |
 | Failed messages | none | some (with the number), or not countable | |
 | Cache, logs | | only as a row when `var/cache` or `var/log` is bigger than the threshold | |
 | Last check | age of the background check | never, or older than `max_age`, always with the command as text | |
+
+The two rows about bundles come from the tab "Bundles" ([Bundles](bundles.en.md)) and say the same as its tiles "Updates" and "Notices"; their texts point to that tab for the details. **They exist only while the tab exists:** with `sulu_dashboard.bundles.tab: false` there are no rows. "Bundle updates" has no row until the check has run once (the row "Last check" says that already); the red row needs no check, it is read live and appears in `prod` only (on a development machine a path repository is normal).
 
 Migrations and failed messages have a row only where there is something to read (`doctrine/doctrine-migrations-bundle`, a `failure_transport` of Symfony Messenger; read only, nothing is run, retried or deleted). The headline counts every row that is not green.
 
@@ -107,7 +111,7 @@ Run it once a day, for example with this cron entry (adjust the path):
 Besides the check for patch releases of Sulu and Symfony, the command asks Composer a second time, for the tab "Bundles": `composer outdated --locked --direct --format=json`, without `--patch-only` and without a filter for packages. It lists every package your `composer.json` requires directly (all types, no filter for bundles; what those packages pull in is never listed) that has a newer version. Composer tells two kinds of update apart: one that stays inside the version of your `composer.json` (`composer update <package>` is enough) and one that needs a change of the `composer.json`, usually a new major version. The command prints one line, for example `Bundles: 6 updates (5 within your constraints)`, or the reason if the run failed (`Bundles: could not be checked: ...`; a failed run does not make the command fail, and a missing GitHub token is named as described below).
 
 - **Duration:** about as long as the first run, a few seconds more with many packages. Measured on a development machine with 74 direct packages, each of the two runs took about six seconds. The runs are one after the other; the time limits are 90 seconds for the patch check and 120 seconds for this one. Where the command runs as a URL cron inside the web PHP, the limits of the host for a request apply to both runs together.
-- **Switch it off:** `sulu_dashboard.bundles.tab: false` (see "Configuration") removes the second run, and with it the tab "Bundles".
+- **Switch it off:** `sulu_dashboard.bundles.tab: false` (see "Configuration") removes the second run, and with it the tab "Bundles" and the rows about bundles in the tile "Condition".
 - **Shown in:** the tab "Bundles" ([Bundles](bundles.en.md)). The tab compares the result with what is installed now: a package that changed after the run is marked "changed since the check" instead of "update available".
 - **Not part of the run:** which packages are installed, their version and where they come from (Packagist, a Git repository, a folder, a package of the `composer.json`) is read live from `vendor/composer/installed.json` (no shell, no network) and needs no cron job.
 - The patch check for Sulu and Symfony stays as it is; both runs use the same Composer, the same home folder and the same token (section below).

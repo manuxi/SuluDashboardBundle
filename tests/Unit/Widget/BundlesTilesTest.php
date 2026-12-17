@@ -8,15 +8,20 @@ use FilesystemIterator;
 use InvalidArgumentException;
 use Manuxi\SuluDashboardBundle\Admin\DashboardAdmin;
 use Manuxi\SuluDashboardBundle\System\AuditResult;
+use Manuxi\SuluDashboardBundle\System\FailedMessages;
 use Manuxi\SuluDashboardBundle\System\InstalledPackages;
+use Manuxi\SuluDashboardBundle\System\PendingMigrations;
+use Manuxi\SuluDashboardBundle\System\RuntimeInfo;
 use Manuxi\SuluDashboardBundle\System\SystemCheck;
 use Manuxi\SuluDashboardBundle\System\SystemCheckStore;
+use Manuxi\SuluDashboardBundle\System\SystemVersions;
 use Manuxi\SuluDashboardBundle\Tab\TabRegistry;
 use Manuxi\SuluDashboardBundle\Widget\Bundles\BundlesTabProvider;
 use Manuxi\SuluDashboardBundle\Widget\Bundles\BundlesTileData;
 use Manuxi\SuluDashboardBundle\Widget\Bundles\BundlesTileWidget;
 use Manuxi\SuluDashboardBundle\Widget\Bundles\ChangesLink;
 use Manuxi\SuluDashboardBundle\Widget\System\SystemTabProvider;
+use Manuxi\SuluDashboardBundle\Widget\System\SystemTileData;
 use Manuxi\SuluDashboardBundle\Widget\WidgetRegistry;
 use Manuxi\SuluDashboardBundle\Widget\WidgetTypes;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -411,6 +416,155 @@ class BundlesTilesTest extends TestCase
         $old = $this->row($this->tile('notices', $this->data(null, 'dev'))->getData('en'), 'sulu_dashboard.system_last_check');
         $this->assertSame('warning', $old['severity']);
         $this->assertSame('sulu_dashboard.system_stale_hint', $old['text']['key']);
+    }
+
+    /**
+     * The tile "Condition" of the tab "System" with the rows of this tab.
+     *
+     * @return array<string, mixed>
+     */
+    private function condition(?BundlesTileData $bundles): array
+    {
+        return (new SystemTileData(
+            new SystemVersions('8.4.1', '7.4.2', '3.0.9'),
+            'prod',
+            false,
+            $this->store,
+            new PendingMigrations(),
+            new FailedMessages(),
+            48,
+            null,
+            static fn (): int => self::NOW,
+            null,
+            new RuntimeInfo('256M', 30, true, 'UTC', 'en'),
+            $bundles,
+        ))->status('en');
+    }
+
+    /**
+     * @param array<string, mixed> $status
+     *
+     * @return list<string>
+     */
+    private function titles(array $status): array
+    {
+        return array_column($status['rows'], 'title');
+    }
+
+    public function testTheConditionHasNoRowAboutBundlesWithoutTheTab(): void
+    {
+        $this->save([self::SAFE]);
+
+        $status = $this->condition(null);
+
+        $this->assertNotContains('sulu_dashboard.bundles_status_updates', $this->titles($status));
+        $this->assertNotContains('sulu_dashboard.bundles_status_problem', $this->titles($status));
+    }
+
+    public function testTheConditionSaysNothingAboutUpdatesBeforeTheFirstCheckButStillNamesWhatDoesNotBelongOnTheServer(): void
+    {
+        $status = $this->condition($this->data());
+
+        $titles = $this->titles($status);
+        $this->assertNotContains('sulu_dashboard.bundles_status_updates', $titles, 'the row "Last check" already says that nothing was checked');
+        $this->assertContains('sulu_dashboard.bundles_status_problem', $titles, 'this needs no check, it is read live');
+    }
+
+    public function testAResultFromBeforeTheTabGivesNoRowOfUpdatesEither(): void
+    {
+        $this->save(null);
+
+        $this->assertNotContains('sulu_dashboard.bundles_status_updates', $this->titles($this->condition($this->data())));
+    }
+
+    public function testTheConditionIsGreenForBundlesWhenNothingIsNewerAndPointsNowhere(): void
+    {
+        $this->save([]);
+
+        $status = $this->condition($this->data(null, 'dev'));
+
+        $row = $this->row($status, 'sulu_dashboard.bundles_status_updates');
+        $this->assertSame('ok', $row['severity']);
+        $this->assertSame('sulu_dashboard.bundles_status_updates_none', $row['value']);
+        $this->assertNull($row['text']);
+        $this->assertNotContains('sulu_dashboard.bundles_status_problem', $this->titles($status), 'on a development machine folders are normal');
+        $this->assertSame('ok', $status['status']);
+        $this->assertSame('sulu_dashboard.system_all_good', $status['headline']);
+    }
+
+    public function testTheRowIsYellowWithTheNumberOfUpdatesAndHowManyNeedNoChangeOfTheComposerJson(): void
+    {
+        $this->save([self::SAFE, self::MAJOR]);
+
+        $status = $this->condition($this->data(null, 'dev'));
+
+        $row = $this->row($status, 'sulu_dashboard.bundles_status_updates');
+        $this->assertSame('warning', $row['severity']);
+        $this->assertSame(['key' => 'sulu_dashboard.bundles_status_updates_count', 'parameters' => ['count' => 2]], $row['value']);
+        $this->assertSame(['key' => 'sulu_dashboard.bundles_status_updates_hint', 'parameters' => ['safe' => 1]], $row['text'], 'the hint names the tab');
+        $this->assertSame('warning', $status['status']);
+        $this->assertSame(['key' => 'sulu_dashboard.system_attention', 'parameters' => ['count' => 1]], $status['headline']);
+    }
+
+    public function testTheRowComesRightAfterThePackagesAndTheRedRowAfterIt(): void
+    {
+        $this->save([self::SAFE]);
+
+        $titles = $this->titles($this->condition($this->data()));
+
+        $this->assertSame(
+            ['sulu_dashboard.system_vulnerabilities', 'sulu_dashboard.system_packages', 'sulu_dashboard.bundles_status_updates', 'sulu_dashboard.bundles_status_problem', 'sulu_dashboard.system_php_support', 'sulu_dashboard.system_debug'],
+            \array_slice($titles, 0, 6),
+        );
+    }
+
+    public function testPackagesThatChangedAfterTheCheckAreNoUpdateButSayThatTheResultIsOutOfDate(): void
+    {
+        $this->save([self::SAFE]);
+
+        $row = $this->row($this->condition($this->data($this->project(['acme/one' => 'v1.9.0']), 'dev')), 'sulu_dashboard.bundles_status_updates');
+
+        $this->assertSame('warning', $row['severity']);
+        $this->assertSame('sulu_dashboard.bundles_changed', $row['value']);
+        $this->assertSame('sulu_dashboard.bundles_status_updates_changed_hint', $row['text']['key']);
+        $this->assertSame('php bin/adminconsole sulu:dashboard:system-check', $row['text']['parameters']['command']);
+    }
+
+    public function testAFailedCheckIsNotShownAsNoUpdates(): void
+    {
+        $this->save(null, 'composer outdated failed');
+        $row = $this->row($this->condition($this->data(null, 'dev')), 'sulu_dashboard.bundles_status_updates');
+        $this->assertSame('warning', $row['severity']);
+        $this->assertSame('sulu_dashboard.system_updates_unchecked', $row['value']);
+        $this->assertSame(['text' => 'composer outdated failed'], $row['text']);
+
+        $this->save(null, 'x', 'github_auth');
+        $row = $this->row($this->condition($this->data(null, 'dev')), 'sulu_dashboard.bundles_status_updates');
+        $this->assertSame('sulu_dashboard.system_updates_error_github_auth', $row['text']);
+    }
+
+    public function testAFolderOrADevelopmentVersionInProductionMakesTheConditionRed(): void
+    {
+        $this->save([]);
+
+        $status = $this->condition($this->data());
+
+        $row = $this->row($status, 'sulu_dashboard.bundles_status_problem');
+        $this->assertSame('error', $row['severity']);
+        $this->assertSame(['key' => 'sulu_dashboard.bundles_count', 'parameters' => ['count' => 2]], $row['value']);
+        $this->assertSame('sulu_dashboard.bundles_status_problem_hint', $row['text']['key']);
+        $this->assertSame('acme/folder, acme/vcs', $row['text']['parameters']['names'], 'the folder and the development version, by name');
+        $this->assertSame('error', $status['status']);
+    }
+
+    public function testTheProblemsAreTheSamePackagesTheTileOfTheTabMarksRed(): void
+    {
+        $data = $this->data();
+
+        $marked = array_column(array_filter($data->installed()['packages'], static fn (array $package): bool => $package['problem']), 'name');
+
+        $this->assertSame($marked, $data->problems());
+        $this->assertSame([], $this->data(null, 'dev')->problems());
     }
 
     /**

@@ -201,6 +201,8 @@ services:
             - null
             - '@Manuxi\SuluDashboardBundle\Widget\System\StorageReport'
             - '@Manuxi\SuluDashboardBundle\System\RuntimeInfo'
+            # the rows "Bundle updates" of the tile "Condition"; the extension sets null without the tab "Bundles"
+            - '@Manuxi\SuluDashboardBundle\Widget\Bundles\BundlesTileData'
 
     Manuxi\SuluDashboardBundle\Widget\System\StorageReport:
         arguments:

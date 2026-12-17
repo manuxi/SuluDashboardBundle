@@ -57,9 +57,11 @@ class SuluDashboardExtension extends Extension
 
         $loader->load('services.yaml');
 
-        // without the tab "Bundles" the console command does not ask Composer for the newer versions of the direct packages
+        // without the tab "Bundles" the console command does not ask Composer for the newer versions of the direct packages,
+        // and the tile "Condition" has no rows about them (they would point to a tab that is not there)
         if (!$config['bundles']['tab']) {
             $container->getDefinition(SystemChecker::class)->replaceArgument(6, null);
+            $container->getDefinition(SystemTileData::class)->replaceArgument(11, null);
         }
 
         // the tab "System": one tile service per entry
