@@ -52,6 +52,8 @@ Eine Kachel aus Fakten wie „Zustand“ im Tab System: eine Überschrift („Al
 - **Versionen mit Alias:** welche Entwicklungsversion als welches Release gilt (Information).
 - **Letzte Prüfung:** wie lange sie her ist, gelb, wenn sie älter ist als `sulu_dashboard.system.max_age` Stunden.
 
+Die Kachel „Zustand“ im Tab [System](system.de.md) wiederholt zwei dieser Befunde, damit man sie sieht, ohne diesen Tab zu öffnen: eine Zeile **Bundle-Updates** (die Zahl und wie viele davon ohne Änderung der `composer.json` gehen) und, nur in `prod`, eine rote Zeile für Pakete aus einem lokalen Ordner oder in einer Entwicklungsversion. Sie verschwinden zusammen mit dem Tab (`sulu_dashboard.bundles.tab: false`).
+
 ## Konfiguration
 
 ```yaml
