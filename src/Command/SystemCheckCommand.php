@@ -6,6 +6,7 @@ namespace Manuxi\SuluDashboardBundle\Command;
 
 use Manuxi\SuluDashboardBundle\System\AuditResult;
 use Manuxi\SuluDashboardBundle\System\ByteFormatter;
+use Manuxi\SuluDashboardBundle\System\PackagesRunnerInterface;
 use Manuxi\SuluDashboardBundle\System\SystemChecker;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -18,7 +19,7 @@ use Throwable;
  * The slow checks of the "System" tile, meant for a cron job: "composer audit", the size of public/uploads and of the folders of var, and the media of Sulu.
  * The result is left in the cache for the tile, so nothing slow happens when someone opens the dashboard.
  */
-#[AsCommand(name: 'sulu:dashboard:system-check', description: 'Runs the slow checks of the dashboard tile "System" (composer audit, newer patch releases, folder sizes, media) and saves the result for the tile')]
+#[AsCommand(name: 'sulu:dashboard:system-check', description: 'Runs the slow checks of the dashboard tile "System" (composer audit, newer patch releases, newer versions of the direct packages, folder sizes, media) and saves the result for the tile')]
 class SystemCheckCommand extends Command
 {
     public function __construct(private readonly SystemChecker $checker)
@@ -60,6 +61,15 @@ class SystemCheckCommand extends Command
 
         foreach ($check->updates ?? [] as $update) {
             $io->writeln(\sprintf('Update: %s %s -> %s (patch release)', $update['package'], $update['installed'], $update['latest']));
+        }
+
+        if (null !== $check->packages) {
+            $safe = \count(array_filter($check->packages, static fn (array $package): bool => PackagesRunnerInterface::STATUS_SAFE === $package['status']));
+            $io->writeln([] === $check->packages
+                ? 'Bundles: no newer version of a direct package.'
+                : \sprintf('Bundles: %d %s (%d within your constraints)', \count($check->packages), 1 === \count($check->packages) ? 'update' : 'updates', $safe));
+        } elseif (null !== $check->packagesError) {
+            $io->writeln('Bundles: could not be checked: ' . $check->packagesError);
         }
 
         foreach ($check->storage as $folder) {

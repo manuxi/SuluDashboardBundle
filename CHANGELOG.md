@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Added
+
+- Data for the planned tab "Bundles" (no interface yet): `sulu:dashboard:system-check` asks Composer a second time, `composer outdated --locked --direct --format=json` without `--patch-only`, and keeps every direct package of the project with a newer version, a simple update (`semver-safe-update`, inside the constraint of the `composer.json`) as well as one that needs a change of it (`update-possible`, usually a new major version). The new `ComposerPackagesRunner` reuses `ComposerCommand`, `ComposerEnvironment`, `ComposerJson` and `ComposerFailure` (GitHub token, network, PHP warnings on STDOUT), `ComposerOutdatedRunner` is unchanged. The console command prints one line, for example `Bundles: 6 updates (5 within your constraints)`, or the reason if the run failed.
+- `SystemCheck` has the new nullable fields `packages`, `packagesError` and `packagesErrorCode`; a result saved by an earlier version loads with `null`.
+- `InstalledPackages` reads the direct packages as they are installed right now (all types, no filter) from `vendor/composer/installed.json` and `installed.php`: name, version, reference, type, origin (`dist`, `vcs`, `path`, `inline`), alias (`dev-main as 1.6.5`), source address. No shell, no network, no folder of the disk and no password in the result.
+- Configuration `sulu_dashboard.bundles.tab` (default `true`; `false` removes the second Composer run) and `sulu_dashboard.bundles.highlight_vendors` (default empty, vendor prefixes such as `acme/` for the tab to list first). See [docs/system.en.md](docs/system.en.md).
+
 ### Documentation
 
 - Widgets: the prefix `sulu_` is a convention, not checked; defaults of the tag attributes `column` (`main`) and `priority` (0).
