@@ -171,7 +171,7 @@ Das Paket in `assets/admin/package.json` eintragen (`"sulu-dashboard-bundle": "f
 - `WidgetColumns::AUTO`: kein Wunsch. Die Kachel kommt in die Spalte, die gerade kürzer ist. Passend, wenn die Kachel in beide Spalten passt.
 - Spalte wählen: Breites (Tabellen, Listen mit mehreren Spalten) gehört in `MAIN`, Schmales (kurze Listen, Balken, Ringe, Status) in `SIDE`. Die Kacheln einer Spalte stehen in der Reihenfolge von `getPriority()`, höhere zuerst.
 - `getSecurityContext()`: Der Benutzer sieht die Kachel nur mit dem Recht „Ansehen“ für diesen Kontext. Der Daten-Endpunkt prüft es erneut, ohne Recht lassen sich also auch die Daten nicht abrufen. `null` heißt: jeder, der das Dashboard öffnen darf. Eigene Inhalte (Seiten, Einträge) filtert `getData()` nach den Rechten des Benutzers.
-- Schlüssel mit `sulu_` am Anfang gehören den Kacheln dieses Bundles.
+- Schlüssel mit `sulu_` am Anfang gehören den Kacheln dieses Bundles. Das ist eine Absprache, der Code prüft es nicht; eigene Kacheln deshalb mit dem eigenen Präfix benennen (`app_`, `your_bundle_`).
 - Eine Kachel abschalten: `sulu_dashboard.disabled_widgets: ['sulu_activities']`.
 
 ## Wo erscheint meine Kachel?
@@ -226,7 +226,7 @@ Ohne Dashboard wird die Klasse `StarsWidget` nie geladen, `implements DashboardW
 
 ### Ganz ohne PHP-Abhängigkeit: das Tag
 
-Auch ein Service ohne das Interface kann eine Kachel sein. Er braucht eine öffentliche Methode `getData(string $locale): array` und das Tag `sulu_dashboard.widget` mit den Attributen `key`, `title` und `type` (optional `column`, `priority`, `security_context`). Statt eines Attributs darf die Klasse auch die gleichnamige Methode haben (`getKey()`, ...). Ist das Dashboard nicht installiert, wird das Tag ignoriert.
+Auch ein Service ohne das Interface kann eine Kachel sein. Er braucht eine öffentliche Methode `getData(string $locale): array` und das Tag `sulu_dashboard.widget` mit den Attributen `key`, `title` und `type` (optional `column`, `priority`, `security_context`; ohne `column` steht die Kachel in `main`, ohne `priority` gilt 0). Statt eines Attributs darf die Klasse auch die gleichnamige Methode haben (`getKey()`, ...). Ist das Dashboard nicht installiert, wird das Tag ignoriert.
 
 ```yaml
 services:

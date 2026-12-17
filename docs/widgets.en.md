@@ -171,7 +171,7 @@ Add the package to `assets/admin/package.json` (`"sulu-dashboard-bundle": "file:
 - `WidgetColumns::AUTO`: no wish. The tile goes into the column that is shorter at that moment. Use it when the tile fits both columns.
 - Choosing the column: put wide content (tables, lists with several columns) in `MAIN`, narrow content (short lists, bars, rings, status) in `SIDE`. Tiles of a column stand in the order of `getPriority()`, highest first.
 - `getSecurityContext()`: the user sees the tile only with the view permission for this context. The data endpoint checks it again, so a user without permission cannot request the data either. `null` means everyone who may open the dashboard. Content of its own (pages, entries) must be filtered by the permissions of the user inside `getData()`.
-- Keys starting with `sulu_` belong to the tiles of this bundle.
+- Keys starting with `sulu_` belong to the tiles of this bundle. This is a convention the code does not check; name tiles of your own with your own prefix (`app_`, `your_bundle_`).
 - Switch a tile off in the configuration: `sulu_dashboard.disabled_widgets: ['sulu_activities']`.
 
 ## Where does my tile appear?
@@ -226,7 +226,7 @@ If the interface changes in a major version, a bundle can exclude old versions w
 
 ### Without any PHP dependency: the tag
 
-A service that does not implement the interface can still be a tile. It needs a public method `getData(string $locale): array` and the tag `sulu_dashboard.widget` with the attributes `key`, `title` and `type` (optional: `column`, `priority`, `security_context`). Instead of an attribute, the class may also have the method of the same name (`getKey()`, ...). If the dashboard is not installed, the tag is ignored.
+A service that does not implement the interface can still be a tile. It needs a public method `getData(string $locale): array` and the tag `sulu_dashboard.widget` with the attributes `key`, `title` and `type` (optional: `column`, `priority`, `security_context`; without `column` the tile is in `main`, without `priority` it is 0). Instead of an attribute, the class may also have the method of the same name (`getKey()`, ...). If the dashboard is not installed, the tag is ignored.
 
 ```yaml
 services:

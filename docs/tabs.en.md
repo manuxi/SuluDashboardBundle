@@ -19,7 +19,7 @@ final class VisitorsTab implements DashboardTabProviderInterface
 - The view is a React view you register in Sulu's `viewRegistry` as usual (`viewRegistry.add('app.visitors_view', Visitors)`). It reads its options from `router.route.options`.
 - With `autoconfigure: true` the service is found automatically (tag `sulu_dashboard.tab`). A bundle that only suggests this bundle loads the service the same way as a tile: with `ContainerBuilder::willBeAvailable()` (see [Your own tile in 5 minutes](widgets.en.md)).
 - The user sees the tab only with the view permission of `getSecurityContext()`.
-- Keys must be unique; `overview`, `dashboard` and `tabs` are reserved.
+- Keys must be unique; `overview`, `dashboard` and `tabs` are reserved. Title and view type must not be empty. A violation stops the dashboard with a `LogicException` that names the tab and its class.
 
 ## A tab of tiles
 
